@@ -73,7 +73,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errors[] = 'Another account already uses this email address.';
         }
     }
-    if ($u['phone'] !== '' && !preg_match('/^\+?[0-9 ]{9,15}$/', $u['phone'])) {
+    $u['phone'] = clean_phone($u['phone']);
+    if ($u['phone'] !== '' && !valid_phone($u['phone'])) {
         $errors[] = 'Please enter a valid phone number.';
     }
     if (!array_key_exists($u['role'], ROLE_LABEL)) {

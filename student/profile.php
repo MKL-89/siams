@@ -19,7 +19,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_valid()) {
         $errors[] = 'Your form expired. Please try again.';
     }
-    if (!preg_match('/^\+?[0-9 ]{9,15}$/', $p['phone'])) {
+    $p['phone'] = clean_phone($p['phone']);
+    if (!valid_phone($p['phone'])) {
         $errors[] = 'Please enter a valid phone number (e.g. 0712345678).';
     }
     if ($p['programme'] === '' || mb_strlen($p['programme']) > 100) {

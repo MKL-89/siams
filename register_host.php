@@ -18,6 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     foreach ($o as $k => $_) { $o[$k] = post_str($k); }
     foreach ($s as $k => $_) { $s[$k] = post_str('sup_' . $k); }
     $s['email'] = strtolower($s['email']);
+    $s['phone'] = clean_phone($s['phone']);
     $password = $_POST['password'] ?? '';
     $confirm  = $_POST['password_confirm'] ?? '';
 
@@ -28,8 +29,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($s['full_name'] === '' || mb_strlen($s['full_name']) > 100) {
         $errors[] = "Supervisor's full name is required.";
     }
-    if (!filter_var($s['email'], FILTER_VALIDATE_EMAIL)) {
+    if (mb_strlen($s['position']) > 80) {
+        $errors[] = "Supervisor's position must be 80 characters or fewer.";
+    }
+    if (!filter_var($s['email'], FILTER_VALIDATE_EMAIL) || mb_strlen($s['email']) > 120) {
         $errors[] = "Please enter a valid email for the supervisor's login.";
+    }
+    if ($s['phone'] !== '' && !valid_phone($s['phone'])) {
+        $errors[] = "Please enter a valid phone number for the supervisor, for example 0712 345 678.";
     }
     if ($problem = password_problem($password, $confirm)) {
         $errors[] = $problem;
@@ -38,8 +45,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $exists = db()->prepare('SELECT 1 FROM users WHERE email = ?');
         $exists->execute([$s['email']]);
         if ($exists->fetchColumn()) {
-            $errors[] = 'An account with this email already exists.';
+            $errors[] = 'An account with this login email already exists. Log in with it, or use another email.';
         }
+        $exists = db()->prepare("SELECT 1 FROM organizations WHERE LOWER(TRIM(name)) = LOWER(?) AND status <> 'rejected'");
+        $exists->execute([$o['name']]);
+        if ($exists->fetchColumn()) {
+            $errors[] = 'An organization with this name is already registered. Ask its industrial supervisor for access, or contact the attachment office.';
+        }
+    }
+    if ($errors && ($password !== '' || $confirm !== '')) {
+        $errors[] = 'For your security, please type the password again.';
     }
 
     // Another account is logged in in this tab: open a new session for the new supervisor.

@@ -38,7 +38,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!filter_var($u['email'], FILTER_VALIDATE_EMAIL) || mb_strlen($u['email']) > 120) {
         $errors[] = 'Please enter a valid email address.';
     }
-    if ($u['phone'] !== '' && !preg_match('/^\+?[0-9 ]{9,15}$/', $u['phone'])) {
+    $u['phone'] = clean_phone($u['phone']);
+    if ($u['phone'] !== '' && !valid_phone($u['phone'])) {
         $errors[] = 'Please enter a valid phone number, for example 0712 345678.';
     }
     if (!preg_match('#^[A-Z0-9][A-Z0-9/\-]{3,29}$#', $u['reg_no'])) {

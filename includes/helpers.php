@@ -59,6 +59,21 @@ function post_str(string $key): string
     return trim((string) ($_POST[$key] ?? ''));
 }
 
+/**
+ * Phone number as people type it ("0712-345-678", "(0712) 345 678", "+254 712 345678")
+ * reduced to digits with an optional leading +, so it is checked and stored the same way.
+ */
+function clean_phone(string $phone): string
+{
+    return preg_replace('/[\s\-().]/', '', trim($phone));
+}
+
+/** True for a cleaned phone number of 9 to 15 digits, with an optional leading +. */
+function valid_phone(string $phone): bool
+{
+    return (bool) preg_match('/^\+?[0-9]{9,15}$/', $phone);
+}
+
 /** Prints a list of validation errors. */
 function show_errors(array $errors): void
 {
@@ -99,9 +114,14 @@ function nice_date(?string $date): string
     return $date ? date('j M Y', strtotime($date)) : '—';
 }
 
-/** Validates the fields shared by the organization forms. Returns a list of errors. */
-function validate_organization(array $o): array
+/**
+ * Validates the fields shared by the organization forms. Returns a list of errors.
+ * Also tidies the values in $o: the phone number is cleaned and the email lower-cased.
+ */
+function validate_organization(array &$o): array
 {
+    $o['contact_phone'] = clean_phone($o['contact_phone']);
+    $o['contact_email'] = strtolower($o['contact_email']);
     $errors = [];
     if ($o['name'] === '' || mb_strlen($o['name']) > 150) {
         $errors[] = 'Organization name is required (maximum 150 characters).';
@@ -118,8 +138,8 @@ function validate_organization(array $o): array
     if (!filter_var($o['contact_email'], FILTER_VALIDATE_EMAIL)) {
         $errors[] = 'Please enter a valid contact email.';
     }
-    if (!preg_match('/^\+?[0-9 ]{9,15}$/', $o['contact_phone'])) {
-        $errors[] = 'Please enter a valid phone number (digits only, e.g. 0712345678).';
+    if (!valid_phone($o['contact_phone'])) {
+        $errors[] = 'Please enter a valid contact phone number, for example 0712 345 678 or +254 712 345 678.';
     }
     return $errors;
 }
