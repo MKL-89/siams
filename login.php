@@ -108,11 +108,17 @@ require __DIR__ . '/includes/header.php';
                 </button>
             </form>
             <div class="auth-divider"><span>New to <?= APP_NAME ?>?</span></div>
-            <a class="btn btn-outline-primary w-100 mb-3" href="<?= BASE_URL ?>/register.php<?= $applyTitle ? '?apply=' . (int) $_SESSION['apply_after_login'] : '' ?>">
-                <i class="bi bi-person-plus me-1"></i>Create a student account
-            </a>
+            <?php if ($applyTitle): ?>
+                <a class="btn btn-outline-primary w-100 mb-3" href="<?= BASE_URL ?>/register.php?apply=<?= (int) $_SESSION['apply_after_login'] ?>">
+                    <i class="bi bi-person-plus me-1"></i>Create a student account
+                </a>
+            <?php else: ?>
+                <a class="btn btn-outline-primary w-100 mb-3" href="<?= BASE_URL ?>/signup.php">
+                    <i class="bi bi-person-plus me-1"></i>Create an account
+                </a>
+            <?php endif; ?>
             <p class="text-center small text-muted mb-0">
-                <i class="bi bi-buildings me-1"></i>Host organization? <a href="<?= BASE_URL ?>/register_host.php">Register to post opportunities</a>
+                For students, host organizations and university supervisors. You choose your own password.
             </p>
         </div>
     </div>

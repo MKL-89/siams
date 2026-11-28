@@ -6,6 +6,7 @@ require_role('admin');
 
 $by_role = db()->query('SELECT role, COUNT(*) AS total FROM users GROUP BY role')->fetchAll(PDO::FETCH_KEY_PAIR);
 $failed_today = count_of('SELECT COUNT(*) FROM login_attempts WHERE success = 0 AND attempted_at >= CURDATE()');
+$pending      = count_of("SELECT COUNT(*) FROM users WHERE status = 'pending'");
 
 $page_title = 'Administrator dashboard';
 require __DIR__ . '/../includes/header.php';
@@ -21,6 +22,11 @@ dashboard_heading('System administration', 'bi-shield-lock');
 </div>
 
 <?php
+if ($pending > 0) {
+    next_step('bi-person-check', $pending . ' account' . ($pending === 1 ? '' : 's') . ' waiting for approval',
+        'University supervisors who signed up themselves can log in only after you approve them. Check each one is a member of staff.',
+        'Review accounts', 'users.php?status=pending', 'warning');
+}
 if ($failed_today >= 10) {
     next_step('bi-shield-exclamation', 'Many failed logins today',
         'Check the activity log for repeated failed logins on the same account.', 'Open the activity log', 'audit.php?action=login_failed', 'warning');

@@ -121,8 +121,8 @@ require __DIR__ . '/includes/header.php';
                 </div>
             <?php endif; ?>
             <div class="alert alert-light border small">
-                <i class="bi bi-building me-1"></i>Registering a host organization instead?
-                <a href="<?= BASE_URL ?>/register_host.php">Register your organization</a>
+                <i class="bi bi-arrow-left me-1"></i>Not a student?
+                <a href="<?= BASE_URL ?>/signup.php">Choose another account type</a>
             </div>
             <?php show_errors($errors); ?>
             <form method="post" class="card shadow-sm" novalidate>

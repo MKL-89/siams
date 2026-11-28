@@ -30,7 +30,6 @@ function add_user(PDOStatement $stmt, string $hash, string $name, string $email,
 $org = $pdo->prepare("INSERT INTO organizations (name, sector, county, address, contact_email, contact_phone, status) VALUES (?, ?, ?, ?, ?, ?, 'approved')");
 $org->execute(['Demo Tech Solutions Ltd', 'ICT', 'Nakuru', 'Kenyatta Avenue, Nakuru', 'hr@demotech.test', '0700000001']);
 $org1 = (int) $pdo->lastInsertId();
-$org->execute(['Sample County ICT Office', 'Government', 'Nakuru', 'Nakuru Town', 'ict@samplecounty.test', '0700000002']);
 
 // One account per role
 $adminId = add_user($addUser, $hash, 'System Administrator', 'admin@siams.test', '0700000010', 'admin');

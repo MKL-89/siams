@@ -14,29 +14,31 @@ Password for every account: `Siams@2026`
 | Student | student@siams.test |
 | Student (deactivated, cannot log in) | inactive@siams.test |
 
-## Sample host organizations
+## Host organizations
 
-`database/sample_opportunities.php` (also run by `seed.php`) adds 14 fictitious
-organizations with 32 opportunities. Each has an industrial supervisor account
-with the same password:
+There are five fictitious host organizations, and the 34 sample opportunities
+are shared out between them. Each organization has an industrial supervisor
+login (same password as above) that sees the organization's opportunities and
+accepts or rejects its applicants.
 
-| Organization | Supervisor login |
-|---|---|
-| Demo Rift Valley Bank – ICT Department | rvbank@siams.test |
-| Sample Teaching and Referral Hospital | tthospital@siams.test |
-| Demo Mobile Networks Ltd | mobilenet@siams.test |
-| Sample Agro Processors Ltd | agroproc@siams.test |
-| Demo Software Studio | swstudio@siams.test |
-| Sample Lakeside Water and Sanitation Company | lakewater@siams.test |
-| Demo Coast Logistics Ltd | coastlog@siams.test |
-| Sample Girls High School | girlshigh@siams.test |
-| Demo Community Health Initiative | commhealth@siams.test |
-| Sample Highland Dairy Manufacturers Ltd | dairy@siams.test |
-| Demo Savings and Credit Co-operative | sacco@siams.test |
-| Sample County Revenue Office | revenue@siams.test |
-| Demo Lakeview Hotel and Conference Centre | hotel@siams.test |
-| Sample Lake Basin Internet Services | isp@siams.test |
+| Organization | County | Opportunities | Supervisor login |
+|---|---|---|---|
+| Demo Tech Solutions Ltd | Nakuru | 8 | industrial@siams.test |
+| Demo Rift Valley Bank – ICT Department | Nakuru | 6 | rvbank@siams.test |
+| Sample Teaching and Referral Hospital | Nakuru | 6 | tthospital@siams.test |
+| Demo Mobile Networks Ltd | Nairobi | 8 | mobilenet@siams.test |
+| Sample Agro Processors Ltd | Uasin Gishu | 6 | agroproc@siams.test |
 
-New student and host organization accounts created from the website are active
-at once, and the new user is logged in straight away. The coordinator can see
-them under **Dashboard → Manage student accounts** and **Organizations**.
+`seed.php` creates Demo Tech Solutions Ltd; `database/sample_opportunities.php`
+(also run by `seed.php`) adds the other four and all the extra opportunities.
+
+## Creating accounts from the website
+
+The **Create account** page lets people choose who they are:
+
+- **Student** and **Host organization** accounts are active at once, and the new
+  user is logged in straight away.
+- **University supervisor** accounts wait for the administrator to approve them
+  (**Users → Approve**) before they can log in.
+
+Coordinator and administrator accounts are only created by the administrator.

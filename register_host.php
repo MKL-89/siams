@@ -81,6 +81,10 @@ require __DIR__ . '/includes/header.php';
                 Your account is ready as soon as you register, and the opportunities you post are shown to students straight away.</p>
         </section>
 
+            <div class="alert alert-light border small">
+                <i class="bi bi-arrow-left me-1"></i>Not registering an organization?
+                <a href="<?= BASE_URL ?>/signup.php">Choose another account type</a>
+            </div>
             <?php show_errors($errors); ?>
             <form method="post" class="card shadow-sm" novalidate>
                 <?= csrf_field() ?>

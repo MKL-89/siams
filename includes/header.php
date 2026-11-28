@@ -171,7 +171,7 @@ $publicMenu = ['Home' => '/index.php', 'Opportunities' => '/opportunities.php', 
             <a class="btn btn-outline-secondary btn-sm me-2 text-nowrap" href="<?= BASE_URL ?>/login.php">
                 <i class="bi bi-box-arrow-in-right me-1"></i>Log in
             </a>
-            <a class="btn btn-accent btn-sm text-nowrap fw-semibold" href="<?= BASE_URL ?>/register.php">
+            <a class="btn btn-accent btn-sm text-nowrap fw-semibold" href="<?= BASE_URL ?>/signup.php">
                 <i class="bi bi-person-plus me-1"></i>Create account
             </a>
         </div>

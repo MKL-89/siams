@@ -335,3 +335,9 @@ main .page-banner h1.h3, .dash-hero h1, .opp-hero h1 { color: #fff; }
 [data-bs-theme="dark"] .stat-card-link:hover { border-color: #2c4262; box-shadow: 0 .6rem 1.4rem rgba(0, 0, 0, .45); }
 [data-bs-theme="dark"] .landing-role-icon { background: #15243b; }
 [data-bs-theme="dark"] .login-logo { background: #15243b; }
+
+/* ---------- Create account: choose a role ---------- */
+.page-banner-supervisor { --banner-photo: url("../img/login-workshop.jpg"); }
+.role-choice { color: inherit; border-top: 4px solid var(--accent); }
+.role-choice ul { color: var(--steel-600); }
+.role-choice:hover .btn-siams { background-color: var(--siams-primary-dark); }

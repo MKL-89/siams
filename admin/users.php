@@ -104,6 +104,8 @@ require __DIR__ . '/../includes/header.php';
                                 <?php if ($u['status'] === 'active'): ?>
                                     <button name="status" value="inactive" class="btn btn-sm btn-outline-danger"
                                             onclick="return confirm('Deactivate this account?');">Deactivate</button>
+                                <?php elseif ($u['status'] === 'pending'): ?>
+                                    <button name="status" value="active" class="btn btn-sm btn-success">Approve</button>
                                 <?php else: ?>
                                     <button name="status" value="active" class="btn btn-sm btn-outline-success">Activate</button>
                                 <?php endif; ?>
