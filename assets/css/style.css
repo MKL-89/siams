@@ -343,7 +343,7 @@ main .page-banner h1.h3, .dash-hero h1, .opp-hero h1 { color: #fff; }
 .role-choice:hover .btn-siams { background-color: var(--siams-primary-dark); }
 
 /* ---------- Login: "I am logging in as" choice ---------- */
-.login-as { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+.login-as { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .5rem; }
 .login-as-option { position: relative; display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: .7rem .4rem;
     border: 1.5px solid var(--line); border-radius: .75rem; cursor: pointer; font-size: .85rem; font-weight: 600; color: var(--steel-600);
     text-align: center; line-height: 1.2; transition: border-color .15s ease, background .15s ease, color .15s ease; }

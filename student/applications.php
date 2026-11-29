@@ -29,13 +29,10 @@ $apps = $stmt->fetchAll();
 
 $stmt = db()->prepare(
     'SELECT pl.*, o.name AS org_name, ap.name AS period_name,
-            lu.full_name AS lecturer_name, lu.phone AS lecturer_phone,
             iu.full_name AS ind_name, iu.phone AS ind_phone
      FROM placements pl
      JOIN organizations o ON o.org_id = pl.org_id
      LEFT JOIN attachment_periods ap ON ap.period_id = pl.period_id
-     LEFT JOIN lecturers l ON l.lecturer_id = pl.lecturer_id
-     LEFT JOIN users lu ON lu.user_id = l.user_id
      LEFT JOIN ind_supervisors i ON i.ind_sup_id = pl.ind_sup_id
      LEFT JOIN users iu ON iu.user_id = i.user_id
      WHERE pl.student_id = ? ORDER BY pl.created_at DESC'
@@ -46,7 +43,7 @@ $placements = $stmt->fetchAll();
 // Plain-language explanation of each application status.
 $meaning = [
     'pending'   => 'Waiting for the organization to respond.',
-    'accepted'  => 'Accepted by the organization. Waiting for the attachment office to approve.',
+    'accepted'  => 'Accepted by the organization.',
     'approved'  => 'Approved. This is your placement.',
     'rejected'  => 'Not successful.',
     'withdrawn' => 'Withdrawn.',
@@ -66,8 +63,7 @@ require __DIR__ . '/../includes/header.php';
             (<?= e($pl['period_name'] ?? '') ?>, <?= nice_date($pl['start_date']) ?> to <?= nice_date($pl['end_date']) ?>).
             <div class="small mt-2">
                 <strong>Industrial supervisor:</strong> <?= e($pl['ind_name'] ?? 'Not set') ?> <?= e($pl['ind_phone'] ?? '') ?><br>
-                <strong>University supervisor:</strong>
-                <?= $pl['lecturer_name'] ? e($pl['lecturer_name'] . ' ' . $pl['lecturer_phone']) : 'Not yet assigned by the attachment office' ?>
+                Keep your paper logbook up to date: your university lecturer will check it in person.
             </div>
         </div>
     <?php endif; ?>

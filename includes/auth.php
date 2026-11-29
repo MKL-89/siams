@@ -9,26 +9,38 @@ require_once __DIR__ . '/helpers.php';
 // Where each role lands after logging in.
 const ROLE_HOME = [
     'admin'       => '/admin/index.php',
-    'coordinator' => '/coordinator/index.php',
-    'lecturer'    => '/lecturer/index.php',
     'industrial'  => '/industrial/index.php',
     'student'     => '/student/index.php',
 ];
 
+// Roles that can be given to accounts. The system is used by students and host organizations;
+// the administrator works behind the scenes. Students keep paper logbooks that lecturers check in
+// person, and organizations confirm placements themselves, so the university supervisor (lecturer)
+// and attachment coordinator roles are no longer part of the system.
 const ROLE_LABEL = [
     'admin'       => 'Administrator',
-    'coordinator' => 'Attachment Coordinator',
-    'lecturer'    => 'University Supervisor',
     'industrial'  => 'Industrial Supervisor',
     'student'     => 'Student',
 ];
 
-/** Account types on the login page: key => [label, roles that log in with it, icon]. */
+/** Label for any role stored on an account, including the retired lecturer and coordinator roles. */
+function role_label(string $role): string
+{
+    $retired = ['lecturer' => 'University Supervisor', 'coordinator' => 'Attachment Coordinator'];
+    return ROLE_LABEL[$role] ?? (($retired[$role] ?? ucfirst($role)) . ' (no longer used)');
+}
+
+/**
+ * Account types on the login page: key => [label, roles that log in with it, icon].
+ * Only Student and Organization are shown; the administrator logs in at login.php?as=admin.
+ */
 const LOGIN_AS = [
     'student'      => ['Student', ['student'], 'bi-mortarboard'],
     'organization' => ['Organization', ['industrial'], 'bi-buildings'],
-    'staff'        => ['University staff', ['lecturer', 'coordinator', 'admin'], 'bi-person-badge'],
+    'admin'        => ['Administrator', ['admin'], 'bi-shield-lock'],
 ];
+/** The account types shown as choices on the login page. */
+const LOGIN_CHOICES = ['student', 'organization'];
 
 /* ---------- Several accounts in one browser ----------
  * A browser shares its cookies between all its tabs, so one login session would be shared by
@@ -199,18 +211,25 @@ function attempt_login(string $email, string $password, ?string $loginAs = null)
         log_action('login_failed', $email, $user ? (int) $user['user_id'] : null);
         return 'Incorrect email or password.';
     }
+    if (!isset(ROLE_HOME[$user['role']])) {
+        // University supervisor and coordinator accounts from before those roles were removed.
+        return 'This type of account is no longer used. Only students and host organizations log in to the system.';
+    }
     if ($user['status'] === 'pending') {
         record_attempt($email, false);
-        return 'Your registration is awaiting approval by the attachment office.';
+        return 'Your registration is awaiting approval by the system administrator.';
     }
     if ($user['status'] !== 'active') {
         record_attempt($email, false);
-        return 'This account has been deactivated. Please contact the attachment office.';
+        return 'This account has been deactivated. Please contact the system administrator.';
     }
     // The password is right, but the account is not of the type chosen on the login page.
     if ($loginAs !== null && isset(LOGIN_AS[$loginAs]) && !in_array($user['role'], LOGIN_AS[$loginAs][1], true)) {
-        foreach (LOGIN_AS as $type) {
+        foreach (LOGIN_AS as $key => $type) {
             if (in_array($user['role'], $type[1], true)) {
+                if (!in_array($key, LOGIN_CHOICES, true)) {
+                    return 'This is not a ' . strtolower(LOGIN_AS[$loginAs][0]) . ' account. Administrators log in on the administrator login page.';
+                }
                 return 'This is not a ' . strtolower(LOGIN_AS[$loginAs][0]) . ' account. Choose "' . $type[0] . '" above and log in again.';
             }
         }
@@ -263,7 +282,9 @@ function current_role(): ?string
 function require_login(): void
 {
     start_secure_session();
-    if (empty($_SESSION['user_id'])) {
+    if (empty($_SESSION['user_id']) || !isset(ROLE_HOME[$_SESSION['role'] ?? ''])) {
+        // Not logged in, or still logged in with a role that is no longer used.
+        $_SESSION = [];
         $_SESSION['flash'] = 'Please log in to continue.';
         redirect('/login.php');
     }

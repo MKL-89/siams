@@ -1,5 +1,5 @@
 <?php
-/** Student: supervisors' remarks, scores and the final attachment result (FR-11). */
+/** Student: the industrial supervisor's assessment, which is the final attachment mark (FR-11). */
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/placements.php';
 require_once __DIR__ . '/../includes/assessment.php';
@@ -33,7 +33,7 @@ require __DIR__ . '/../includes/header.php';
                     <div class="display-6 fw-semibold text-primary"><?= number_format($final, 2) ?> <span class="fs-5 text-muted">/ 100</span></div>
                 <?php else: ?>
                     <div class="fs-5">Not yet available</div>
-                    <div class="small text-muted"><?= count($scores) ?> of 3 assessments submitted. Your final mark appears once all three are in.</div>
+                    <div class="small text-muted">Your final mark appears once your industrial supervisor has assessed you.</div>
                 <?php endif; ?>
             </div>
             <i class="bi bi-award fs-1 text-primary opacity-50"></i>
@@ -41,7 +41,7 @@ require __DIR__ . '/../includes/header.php';
     </div>
     <div class="row g-3">
         <?php foreach (COMPONENTS as $c => $label): ?>
-            <div class="col-md-4">
+            <div class="col-md-8">
                 <div class="card shadow-sm h-100">
                     <div class="card-body">
                         <h2 class="h6 mb-1"><?= e($label) ?></h2>

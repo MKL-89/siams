@@ -8,8 +8,7 @@ require_role('industrial');
 $indSupId = (int) my_supervisor()['ind_sup_id'];
 
 $stmt = db()->prepare(
-    "SELECT p.placement_id, u.full_name, s.reg_no, e.score, e.submitted_at,
-            (SELECT COUNT(*) FROM logbook_entries l WHERE l.placement_id = p.placement_id AND l.confirmed = 1) AS confirmed_weeks
+    "SELECT p.placement_id, u.full_name, s.reg_no, e.score, e.submitted_at
      FROM placements p
      JOIN students s ON s.student_id = p.student_id
      JOIN users u ON u.user_id = s.user_id
@@ -58,7 +57,7 @@ require __DIR__ . '/../includes/header.php';
             <?php foreach ($students as $st): ?>
                 <a href="?placement=<?= (int) $st['placement_id'] ?>"
                    class="list-group-item list-group-item-action d-flex justify-content-between align-items-center<?= (int) $st['placement_id'] === $placementId ? ' active' : '' ?>">
-                    <span><?= e($st['full_name']) ?><br><small><?= e($st['reg_no']) ?> · <?= (int) $st['confirmed_weeks'] ?> weeks confirmed</small></span>
+                    <span><?= e($st['full_name']) ?><br><small><?= e($st['reg_no']) ?></small></span>
                     <?= $st['score'] !== null ? '<span class="badge bg-success">' . e($st['score']) . '</span>' : '<span class="badge bg-warning text-dark">Not assessed</span>' ?>
                 </a>
             <?php endforeach; ?>
@@ -68,7 +67,7 @@ require __DIR__ . '/../includes/header.php';
         <?php if ($current): ?>
             <h2 class="h4 mb-3"><?= e($current['full_name']) ?></h2>
             <?php score_form('industrial', $existing, $values, $errors,
-                'Rate the student\'s overall performance at your organization: skills, attitude, punctuality and quality of work.'); ?>
+                'Rate the student\'s overall performance at your organization: skills, attitude, punctuality and quality of work. This score is the student\'s final attachment mark.'); ?>
         <?php elseif ($students): ?>
             <div class="alert alert-light border">Choose a student to assess.</div>
         <?php endif; ?>

@@ -34,14 +34,6 @@ $org1 = (int) $pdo->lastInsertId();
 // One account per role
 $adminId = add_user($addUser, $hash, 'System Administrator', 'admin@siams.test', '0700000010', 'admin');
 
-$coordId = add_user($addUser, $hash, 'Grace Coordinator', 'coordinator@siams.test', '0700000011', 'coordinator');
-$pdo->prepare('INSERT INTO coordinators (user_id, staff_no, school) VALUES (?, ?, ?)')
-    ->execute([$coordId, 'KU-STF-001', 'School of Science, Engineering & Technology']);
-
-$lectId = add_user($addUser, $hash, 'Peter Lecturer', 'lecturer@siams.test', '0700000012', 'lecturer');
-$pdo->prepare('INSERT INTO lecturers (user_id, staff_no, department) VALUES (?, ?, ?)')
-    ->execute([$lectId, 'KU-STF-002', 'Computer Science']);
-
 $indId = add_user($addUser, $hash, 'Jane Industrial', 'industrial@siams.test', '0700000013', 'industrial');
 $pdo->prepare('INSERT INTO ind_supervisors (user_id, org_id, position) VALUES (?, ?, ?)')
     ->execute([$indId, $org1, 'ICT Manager']);
@@ -56,7 +48,7 @@ $pdo->prepare("UPDATE users SET status = 'inactive' WHERE email = 'inactive@siam
 
 // A sample attachment period, set as the active one.
 $pdo->prepare("INSERT INTO attachment_periods (name, start_date, end_date, is_active, created_by) VALUES (?, ?, ?, 1, ?)")
-    ->execute(['January - April 2027', '2027-01-04', '2027-03-26', $coordId]);
+    ->execute(['January - April 2027', '2027-01-04', '2027-03-26', $adminId]);
 
 // Two sample opportunities (fictitious), open for 60 days.
 $opp = $pdo->prepare('INSERT INTO opportunities (org_id, title, description, slots, deadline) VALUES (?, ?, ?, ?, DATE_ADD(CURDATE(), INTERVAL 60 DAY))');

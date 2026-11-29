@@ -65,7 +65,7 @@ function can_view_document(array $doc): bool
 {
     $role = current_role();
     $uid  = $_SESSION['user_id'];
-    if ($role === 'coordinator' || $role === 'admin') {
+    if ($role === 'admin') {
         return true;
     }
     if ($role === 'student') {
@@ -73,14 +73,11 @@ function can_view_document(array $doc): bool
         $stmt->execute([$doc['student_id'], $uid]);
         return (bool) $stmt->fetchColumn();
     }
-    if (!in_array($role, ['lecturer', 'industrial'], true) || $doc['placement_id'] === null) {
+    if ($role !== 'industrial' || $doc['placement_id'] === null) {
         return false;
     }
-    // Supervisors may open documents of the placements they supervise.
-    $sql = $role === 'lecturer'
-        ? 'SELECT 1 FROM placements p JOIN lecturers l ON l.lecturer_id = p.lecturer_id WHERE p.placement_id = ? AND l.user_id = ?'
-        : 'SELECT 1 FROM placements p JOIN ind_supervisors i ON i.ind_sup_id = p.ind_sup_id WHERE p.placement_id = ? AND i.user_id = ?';
-    $stmt = db()->prepare($sql);
+    // Industrial supervisors may open documents of the placements they supervise.
+    $stmt = db()->prepare('SELECT 1 FROM placements p JOIN ind_supervisors i ON i.ind_sup_id = p.ind_sup_id WHERE p.placement_id = ? AND i.user_id = ?');
     $stmt->execute([$doc['placement_id'], $uid]);
     return (bool) $stmt->fetchColumn();
 }

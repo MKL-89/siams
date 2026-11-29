@@ -1,26 +1,19 @@
 <?php
 /**
  * Assessments and the final attachment mark (FR-16, FR-19, FR-24).
- * Each placement gets three scores out of 100: industrial supervisor, university
- * supervisor and logbook. The final mark uses the weights in the settings table.
+ * Each placement gets one score out of 100 from the industrial supervisor, which is the
+ * final attachment mark. (Students keep paper logbooks, which lecturers check in person,
+ * so the university supervisor and logbook assessments are no longer part of the system.)
  */
 
 const COMPONENTS = [
     'industrial' => 'Industrial supervisor assessment',
-    'university' => 'University supervisor assessment',
-    'logbook'    => 'Logbook assessment',
 ];
 
-/** Weights (percent of the final mark) from the settings table, e.g. ['industrial' => 40, ...]. */
+/** Weights (percent of the final mark): the industrial supervisor's assessment is the whole mark. */
 function mark_weights(): array
 {
-    $rows = db()->query("SELECT setting_key, setting_value FROM settings WHERE setting_key LIKE 'weight\\_%'")
-                ->fetchAll(PDO::FETCH_KEY_PAIR);
-    $weights = [];
-    foreach (array_keys(COMPONENTS) as $c) {
-        $weights[$c] = (float) ($rows['weight_' . $c] ?? 0);
-    }
-    return $weights;
+    return ['industrial' => 100.0];
 }
 
 /** The submitted evaluations of a placement, keyed by component. */
@@ -34,7 +27,7 @@ function placement_scores(int $placementId): array
     return array_column($stmt->fetchAll(), null, 'component');
 }
 
-/** Final mark out of 100, or null until all three components have been submitted. */
+/** Final mark out of 100, or null until the industrial supervisor's assessment has been submitted. */
 function final_mark(array $scores, array $weights): ?float
 {
     $total = 0.0;

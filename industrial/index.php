@@ -18,9 +18,11 @@ $stmt->execute([$_SESSION['user_id']]);
 $profile = $stmt->fetch() ?: ['ind_sup_id' => 0, 'org_id' => 0, 'position' => '', 'org_name' => 'Organization not set', 'sector' => '', 'county' => ''];
 
 $students    = count_of('SELECT COUNT(*) FROM placements WHERE ind_sup_id = ?', [$profile['ind_sup_id']]);
-$to_confirm  = count_of(
-    'SELECT COUNT(*) FROM logbook_entries l JOIN placements p ON p.placement_id = l.placement_id
-     WHERE p.ind_sup_id = ? AND l.confirmed = 0',
+// Placed students this supervisor has not yet assessed (the assessment is their final mark).
+$to_assess   = count_of(
+    "SELECT COUNT(*) FROM placements p
+     LEFT JOIN evaluations e ON e.placement_id = p.placement_id AND e.component = 'industrial'
+     WHERE p.ind_sup_id = ? AND p.status IN ('approved','ongoing','completed') AND e.evaluation_id IS NULL",
     [$profile['ind_sup_id']]
 );
 $open_opps   = count_of("SELECT COUNT(*) FROM opportunities WHERE org_id = ? AND status = 'open' AND (deadline IS NULL OR deadline >= CURDATE())", [$profile['org_id']]);
@@ -70,7 +72,7 @@ require __DIR__ . '/../includes/header.php';
         ['bi-briefcase', $open_opps, 'Open opportunities', 'opportunities.php', false],
         ['bi-person-lines-fill', $applicants, 'Applicants waiting', 'applicants.php', $applicants > 0],
         ['bi-people', $students, 'Students I supervise', 'students.php', false],
-        ['bi-journal-check', $to_confirm, 'Logbook entries to confirm', 'logbook.php', $to_confirm > 0],
+        ['bi-clipboard-check', $to_assess, 'Students to assess', 'assess.php', $to_assess > 0],
     ] as [$icon, $value, $label, $href, $alert]): ?>
         <a class="pipeline-stage<?= $alert ? ' needs-action' : '' ?>" href="<?= $href ?>">
             <span class="pipeline-icon"><i class="bi <?= $icon ?>" aria-hidden="true"></i></span>
@@ -84,9 +86,9 @@ require __DIR__ . '/../includes/header.php';
 if ($applicants) {
     next_step('bi-person-lines-fill', $applicants . ' applicant' . ($applicants === 1 ? '' : 's') . ' waiting for your decision',
         'Review the students who applied for your opportunities and accept or decline them.', 'Review applicants', 'applicants.php', 'warning');
-} elseif ($to_confirm) {
-    next_step('bi-journal-check', 'Logbook entries to confirm',
-        'Your students have submitted weekly logbook entries. Read them, add remarks and confirm them.', 'Open logbooks', 'logbook.php', 'warning');
+} elseif ($to_assess) {
+    next_step('bi-clipboard-check', $to_assess . ' student' . ($to_assess === 1 ? '' : 's') . ' to assess',
+        'Give each student a score out of 100 with comments. Your assessment is the student\'s final attachment mark.', 'Assess students', 'assess.php', 'warning');
 } elseif (!$open_opps) {
     next_step('bi-plus-circle', 'Post your first opportunity',
         'Tell students what attachment places you offer. Your opportunity is shown to students straight away.', 'Post an opportunity', 'opportunity_form.php');
@@ -132,7 +134,7 @@ if ($applicants) {
 quick_actions([
     ['bi-plus-circle', 'Post an opportunity', 'Add a new attachment opportunity for students to apply for.', 'opportunity_form.php'],
     ['bi-person-lines-fill', 'Applicants', 'Accept or decline students who applied.', 'applicants.php'],
-    ['bi-journal-check', 'Logbooks', 'Read and confirm your students\' weekly entries.', 'logbook.php'],
+    ['bi-people', 'My students', 'See your students on attachment and the documents they uploaded.', 'students.php'],
     ['bi-clipboard-check', 'Assessments', 'Score each student out of 100 at the end of the attachment.', 'assess.php'],
 ], 'Supervisor tools');
 ?>

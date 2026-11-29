@@ -91,7 +91,7 @@ require __DIR__ . '/../includes/header.php';
             <?php foreach ($users as $u): ?>
                 <tr>
                     <td><div class="fw-semibold"><?= e($u['full_name']) ?></div><div class="small text-muted"><?= e($u['email']) ?> · <?= e($u['phone']) ?></div></td>
-                    <td class="small"><?= e(ROLE_LABEL[$u['role']]) ?></td>
+                    <td class="small"><?= e(role_label($u['role'])) ?></td>
                     <td class="small"><?= $u['last_login'] ? nice_date($u['last_login']) : 'Never' ?></td>
                     <td><?= status_badge($u['status']) ?></td>
                     <td class="text-end text-nowrap">

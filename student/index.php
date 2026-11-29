@@ -24,20 +24,23 @@ $stmt->execute($sid);
 $placement = $stmt->fetch();
 
 $applications = count_of('SELECT COUNT(*) FROM applications WHERE student_id = ?', $sid);
-$entries      = count_of('SELECT COUNT(*) FROM logbook_entries l JOIN placements p ON p.placement_id = l.placement_id WHERE p.student_id = ?', $sid);
-$confirmed    = count_of('SELECT COUNT(*) FROM logbook_entries l JOIN placements p ON p.placement_id = l.placement_id WHERE p.student_id = ? AND l.confirmed = 1', $sid);
 $documents    = count_of('SELECT COUNT(*) FROM documents WHERE student_id = ?', $sid);
-$scores       = $placement ? count_of('SELECT COUNT(DISTINCT component) FROM evaluations WHERE placement_id = ?', [$placement['placement_id']]) : 0;
+$mark = null;
+if ($placement) {
+    $stmt = db()->prepare("SELECT score FROM evaluations WHERE placement_id = ? AND component = 'industrial'");
+    $stmt->execute([$placement['placement_id']]);
+    $mark = $stmt->fetchColumn() ?: null;
+}
 
 $placed = $placement && in_array($placement['status'], ['approved', 'ongoing', 'completed'], true);
 
-// The five stages of the attachment, and how far the student has come.
+// The four stages of the attachment, and how far the student has come.
+// (The logbook is kept on paper and checked in person by the lecturer, so it is not a stage here.)
 $journey = [
     ['bi-send', 'Apply', 'Send applications', $applications > 0],
-    ['bi-building-check', 'Accepted', 'An organization accepts you', (bool) $placement],
-    ['bi-patch-check', 'Approved', 'The attachment office approves', $placed],
-    ['bi-journal-text', 'Logbook', 'Weekly entries', $placed && $entries > 0],
-    ['bi-award', 'Final mark', 'All three assessments', $scores >= 3],
+    ['bi-building-check', 'Placed', 'An organization accepts you', $placed],
+    ['bi-file-earmark-arrow-up', 'Documents', 'Upload your documents', $placed && $documents > 0],
+    ['bi-award', 'Final mark', 'Your organization assesses you', $mark !== null],
 ];
 $done    = count(array_filter(array_column($journey, 3)));
 $percent = (int) round($done / count($journey) * 100);
@@ -87,13 +90,9 @@ require __DIR__ . '/../includes/header.php';
 <?php
 // What the student should do next, depending on where they are in the process.
 if ($placed) {
-    next_step('bi-journal-check', 'Placed at ' . $placement['org_name'],
-        'Fill in your logbook every week and upload your documents. Your supervisors will confirm your entries and assess you.',
-        'Open my logbook', 'logbook.php', 'success');
-} elseif ($placement && $placement['status'] === 'pending') {
-    next_step('bi-hourglass-split', 'Waiting for the attachment office',
-        $placement['org_name'] . ' has accepted you. The attachment office will now approve your placement.',
-        'View my applications', 'applications.php', 'warning');
+    next_step('bi-briefcase', 'Placed at ' . $placement['org_name'],
+        'Upload your attachment documents and keep your paper logbook up to date: your lecturer will check it in person. Your host organization will assess you at the end.',
+        'Upload documents', 'documents.php', 'success');
 } elseif ($applications) {
     next_step('bi-send-check', 'Your applications are being considered',
         'Follow their progress under My applications, and keep applying for other opportunities.',
@@ -109,8 +108,8 @@ if ($placed) {
     <?php foreach ([
         ['bi-briefcase', $placement ? ucfirst($placement['status']) : 'Not placed', '', 'Placement status', 'applications.php', 'tile-teal'],
         ['bi-send', $applications, '', 'Applications made', 'applications.php', 'tile-blue'],
-        ['bi-journal-text', $entries, $entries ? $confirmed . ' confirmed' : '', 'Logbook entries', 'logbook.php', 'tile-violet'],
-        ['bi-file-earmark-arrow-up', $documents, '', 'Documents uploaded', 'documents.php', 'tile-coral'],
+        ['bi-file-earmark-arrow-up', $documents, '', 'Documents uploaded', 'documents.php', 'tile-violet'],
+        ['bi-award', $mark !== null ? number_format((float) $mark, 0) : '—', $mark !== null ? '/ 100' : '', 'Final mark', 'results.php', 'tile-coral'],
     ] as [$icon, $value, $sub, $label, $href, $tone]): ?>
         <div class="col-6 col-lg-3">
             <a class="card student-tile <?= $tone ?> h-100 text-decoration-none" href="<?= $href ?>">
@@ -128,7 +127,7 @@ if ($placed) {
 quick_actions([
     ['bi-search', 'Find opportunities', 'Search open attachment opportunities by keyword, county or sector.', 'opportunities.php'],
     ['bi-send', 'My applications', 'Follow each application and your placement status.', 'applications.php'],
-    ['bi-journal-text', 'My logbook', 'Write your weekly logbook entries during the attachment.', 'logbook.php'],
+    ['bi-file-earmark-arrow-up', 'My documents', 'Upload your acceptance letter, reports and other attachment documents.', 'documents.php'],
     ['bi-award', 'My results', 'See your assessment scores and final attachment mark.', 'results.php'],
 ]);
 ?>

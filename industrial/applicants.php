@@ -1,7 +1,9 @@
 <?php
 /**
  * Industrial supervisor: applicants for the organization's opportunities (FR-14).
- * Accepting creates a pending placement that the coordinator must approve (FR-22).
+ * Accepting a student confirms the placement at once (FR-22): there is no separate
+ * approval step. A student can hold only one placement per attachment period, so accepting
+ * also closes the student's other open applications.
  */
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/placements.php';
@@ -41,21 +43,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Accept: check slots, the attachment period and the student's other placements.
     $period = active_period();
     if (!$period) {
-        flash('The attachment office has not opened an attachment period yet, so students cannot be accepted. Please contact the office.', 'warning');
-    } elseif (filled_slots((int) $app['opportunity_id']) >= (int) $app['slots']) {
-        flash('All slots for this opportunity have been filled.', 'warning');
-    } elseif (has_confirmed_placement((int) $app['student_id'], (int) $period['period_id'])) {
-        flash('This student already has an approved placement elsewhere for this period.', 'warning');
-    } else {
-        $pdo = db();
-        $pdo->beginTransaction();
-        $pdo->prepare("UPDATE applications SET status = 'accepted', decided_at = NOW() WHERE application_id = ?")->execute([$appId]);
-        $pdo->prepare('INSERT INTO placements (student_id, org_id, period_id, application_id, ind_sup_id, start_date, end_date)
-                       VALUES (?, ?, ?, ?, ?, ?, ?)')
-            ->execute([$app['student_id'], $me['org_id'], $period['period_id'], $appId, $me['ind_sup_id'], $period['start_date'], $period['end_date']]);
-        $pdo->commit();
-        flash('Student accepted. The attachment office will now approve the placement.');
+        flash('No attachment period is open at the moment, so students cannot be accepted. Please try again later.', 'warning');
+        redirect($back);
     }
+    if (filled_slots((int) $app['opportunity_id']) >= (int) $app['slots']) {
+        flash('All slots for this opportunity have been filled.', 'warning');
+        redirect($back);
+    }
+
+    $pdo = db();
+    $pdo->beginTransaction();
+    // Lock the student's placements so two organizations cannot place the same student at once.
+    $pdo->prepare('SELECT placement_id FROM placements WHERE student_id = ? FOR UPDATE')->execute([$app['student_id']]);
+    if (has_confirmed_placement((int) $app['student_id'], (int) $period['period_id'])) {
+        $pdo->rollBack();
+        flash('This student has already been placed with another organization for this period.', 'warning');
+        redirect($back);
+    }
+    $pdo->prepare("UPDATE applications SET status = 'approved', decided_at = NOW() WHERE application_id = ?")->execute([$appId]);
+    $pdo->prepare("INSERT INTO placements (student_id, org_id, period_id, application_id, ind_sup_id, start_date, end_date, status, decided_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, 'approved', NOW())")
+        ->execute([$app['student_id'], $me['org_id'], $period['period_id'], $appId, $me['ind_sup_id'], $period['start_date'], $period['end_date']]);
+    // The student's other open applications are closed: they now have a placement.
+    $pdo->prepare("UPDATE applications SET status = 'withdrawn', decided_at = NOW()
+                   WHERE student_id = ? AND status IN ('pending','accepted') AND application_id <> ?")
+        ->execute([$app['student_id'], $appId]);
+    $pdo->commit();
+    log_action('placement_confirmed', 'Application #' . $appId);
+    flash('Student accepted. The placement is confirmed, and the student can see it straight away.');
     redirect($back);
 }
 

@@ -2,7 +2,7 @@
 /**
  * Student account creation. The account is active at once: the student is logged in
  * straight away and taken to the opportunity they wanted to apply for, or to their dashboard.
- * The coordinator and administrator can still deactivate an account later.
+ * The administrator can still deactivate an account later.
  */
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/opportunities.php';
@@ -67,7 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $check = db()->prepare('SELECT 1 FROM students WHERE reg_no = ?');
         $check->execute([$u['reg_no']]);
         if ($check->fetchColumn()) {
-            $errors[] = 'This registration number already has an account. Contact the attachment office if this is a mistake.';
+            $errors[] = 'This registration number already has an account. Contact the system administrator if this is a mistake.';
         }
     }
 
@@ -111,7 +111,7 @@ require __DIR__ . '/includes/header.php';
             <p class="text-uppercase small fw-semibold landing-eyebrow mb-1"><i class="bi bi-mortarboard me-1"></i>Students</p>
             <h1 class="h3 fw-bold mb-1">Create a student account</h1>
             <p class="mb-0 landing-lead">Students of the School of Science, Engineering &amp; Technology can create an account to
-                find attachment opportunities, apply online and keep their logbook. Your account is ready to use as soon
+                find attachment opportunities, apply online and upload their attachment documents. Your account is ready to use as soon
                 as you create it.</p>
         </section>
 

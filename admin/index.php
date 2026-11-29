@@ -16,7 +16,7 @@ dashboard_heading('System administration', 'bi-shield-lock');
     <?php
     stat_card('Total user accounts', array_sum($by_role), 'bi-people', 'users.php');
     stat_card('Students', $by_role['student'] ?? 0, 'bi-mortarboard', 'users.php?role=student');
-    stat_card('Staff and supervisors', ($by_role['coordinator'] ?? 0) + ($by_role['lecturer'] ?? 0) + ($by_role['industrial'] ?? 0), 'bi-person-badge', 'users.php');
+    stat_card('Host organization accounts', $by_role['industrial'] ?? 0, 'bi-buildings', 'users.php?role=industrial');
     stat_card('Failed logins today', $failed_today, 'bi-shield-exclamation', 'audit.php?action=login_failed');
     ?>
 </div>
@@ -24,7 +24,7 @@ dashboard_heading('System administration', 'bi-shield-lock');
 <?php
 if ($pending > 0) {
     next_step('bi-person-check', $pending . ' account' . ($pending === 1 ? '' : 's') . ' waiting for approval',
-        'University supervisors who signed up themselves can log in only after you approve them. Check each one is a member of staff.',
+        'These accounts can log in only after you approve them. Check each one before approving it.',
         'Review accounts', 'users.php?status=pending', 'warning');
 }
 if ($failed_today >= 10) {
@@ -33,7 +33,8 @@ if ($failed_today >= 10) {
 }
 
 quick_actions([
-    ['bi-person-plus', 'Add a user', 'Create an account for a coordinator, supervisor or student.', 'user_form.php'],
+    ['bi-person-plus', 'Add a user', 'Create an account for a student, an industrial supervisor or another administrator.', 'user_form.php'],
+    ['bi-calendar-range', 'Attachment periods', 'Create attachment periods and choose the active one.', 'periods.php'],
     ['bi-people', 'Users', 'Edit, deactivate or reactivate accounts and reset passwords.', 'users.php'],
     ['bi-list-check', 'Activity log', 'See logins, approvals and account changes.', 'audit.php'],
     ['bi-database-down', 'Backup', 'Download a copy of the whole database.', 'backup.php'],

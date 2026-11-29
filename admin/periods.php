@@ -1,7 +1,7 @@
 <?php
-/** Coordinator: create attachment periods and choose the active one (FR-20). */
+/** Administrator: create attachment periods and choose the active one (FR-20). */
 require_once __DIR__ . '/../includes/auth.php';
-require_role('coordinator');
+require_role('admin');
 
 $p = ['name' => '', 'start_date' => '', 'end_date' => ''];
 $errors = [];
@@ -9,7 +9,7 @@ $errors = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_valid()) {
         flash('The request could not be processed. Please try again.', 'danger');
-        redirect('/coordinator/periods.php');
+        redirect('/admin/periods.php');
     }
 
     if (isset($_POST['activate'])) {
@@ -20,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $pdo->prepare('UPDATE attachment_periods SET is_active = 1 WHERE period_id = ?')->execute([(int) $_POST['activate']]);
         $pdo->commit();
         flash('Active attachment period changed.');
-        redirect('/coordinator/periods.php');
+        redirect('/admin/periods.php');
     }
 
     foreach ($p as $k => $_) { $p[$k] = post_str($k); }
@@ -39,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         db()->prepare('INSERT INTO attachment_periods (name, start_date, end_date, is_active, created_by) VALUES (?, ?, ?, ?, ?)')
             ->execute([$p['name'], $p['start_date'], $p['end_date'], $makeActive, $_SESSION['user_id']]);
         flash('Attachment period created.');
-        redirect('/coordinator/periods.php');
+        redirect('/admin/periods.php');
     }
 }
 

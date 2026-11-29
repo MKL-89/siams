@@ -2,7 +2,7 @@
 /**
  * Host organization registration (FR-12). Creates the organization and its industrial
  * supervisor account, both active at once, and logs the supervisor in so they can post
- * opportunities straight away. The coordinator can still reject (deactivate) an organization later.
+ * opportunities straight away. The administrator can still deactivate a fake organization later.
  */
 require_once __DIR__ . '/includes/auth.php';
 start_secure_session();
@@ -50,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $exists = db()->prepare("SELECT 1 FROM organizations WHERE LOWER(TRIM(name)) = LOWER(?) AND status <> 'rejected'");
         $exists->execute([$o['name']]);
         if ($exists->fetchColumn()) {
-            $errors[] = 'An organization with this name is already registered. Ask its industrial supervisor for access, or contact the attachment office.';
+            $errors[] = 'An organization with this name is already registered. Ask its industrial supervisor for access, or contact the system administrator.';
         }
     }
     if ($errors && ($password !== '' || $confirm !== '')) {

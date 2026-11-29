@@ -240,7 +240,5 @@ CREATE TABLE settings (
 ) ENGINE=InnoDB;
 
 INSERT INTO settings (setting_key, setting_value, description) VALUES
-('weight_industrial', '40', 'Industrial supervisor assessment (% of final mark)'),
-('weight_university', '40', 'University supervisor assessment (% of final mark)'),
-('weight_logbook',    '20', 'Logbook assessment (% of final mark)'),
+('weight_industrial', '100', 'Industrial supervisor assessment (% of final mark; it is the whole mark)'),
 ('records_retention_years', '5', 'How long attachment records are kept');

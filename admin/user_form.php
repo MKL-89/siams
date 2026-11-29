@@ -21,8 +21,6 @@ function load_profile(array &$u, int $userId, string $role): void
 {
     $queries = [
         'student'     => 'SELECT reg_no, programme, year_of_study FROM students WHERE user_id = ?',
-        'coordinator' => 'SELECT staff_no, school FROM coordinators WHERE user_id = ?',
-        'lecturer'    => 'SELECT staff_no, department FROM lecturers WHERE user_id = ?',
         'industrial'  => 'SELECT org_id, position FROM ind_supervisors WHERE user_id = ?',
     ];
     if (!isset($queries[$role])) {
@@ -93,12 +91,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!in_array($u['year_of_study'], ['1', '2', '3', '4'], true)) { $errors[] = 'Year of study must be 1 to 4.'; }
             $uniqueCheck = ['SELECT 1 FROM students WHERE reg_no = ? AND user_id <> ?', $u['reg_no'], 'registration number'];
             break;
-        case 'coordinator':
-        case 'lecturer':
-            if ($u['staff_no'] === '' || mb_strlen($u['staff_no']) > 30) { $errors[] = 'Staff number is required.'; }
-            $table = $u['role'] === 'lecturer' ? 'lecturers' : 'coordinators';
-            $uniqueCheck = ["SELECT 1 FROM $table WHERE staff_no = ? AND user_id <> ?", $u['staff_no'], 'staff number'];
-            break;
         case 'industrial':
             if (!array_key_exists((int) $u['org_id'], $orgs)) { $errors[] = 'Please choose the host organization.'; }
             break;
@@ -129,12 +121,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'student'     => ['INSERT INTO students (user_id, reg_no, programme, year_of_study) VALUES (?, ?, ?, ?)
                                ON DUPLICATE KEY UPDATE reg_no = VALUES(reg_no), programme = VALUES(programme), year_of_study = VALUES(year_of_study)',
                               [$userId, $u['reg_no'], $u['programme'], (int) $u['year_of_study']]],
-            'coordinator' => ['INSERT INTO coordinators (user_id, staff_no, school) VALUES (?, ?, ?)
-                               ON DUPLICATE KEY UPDATE staff_no = VALUES(staff_no), school = VALUES(school)',
-                              [$userId, $u['staff_no'], $u['school']]],
-            'lecturer'    => ['INSERT INTO lecturers (user_id, staff_no, department) VALUES (?, ?, ?)
-                               ON DUPLICATE KEY UPDATE staff_no = VALUES(staff_no), department = VALUES(department)',
-                              [$userId, $u['staff_no'], $u['department']]],
             'industrial'  => ['INSERT INTO ind_supervisors (user_id, org_id, position) VALUES (?, ?, ?)
                                ON DUPLICATE KEY UPDATE org_id = VALUES(org_id), position = VALUES(position)',
                               [$userId, (int) $u['org_id'], $u['position']]],
@@ -213,17 +199,6 @@ require __DIR__ . '/../includes/header.php';
                                     <option<?= $u['year_of_study'] === $y ? ' selected' : '' ?>><?= $y ?></option>
                                 <?php endforeach; ?>
                             </select></div>
-                    </div>
-                </div>
-                <div class="col-12 role-fields" data-role="coordinator lecturer">
-                    <h2 class="h6 mt-2">Staff details</h2>
-                    <div class="row g-3">
-                        <div class="col-md-4"><label class="form-label" for="staff_no">Staff number</label>
-                            <input class="form-control" id="staff_no" name="staff_no" maxlength="30" value="<?= e($u['staff_no']) ?>"></div>
-                        <div class="col-md-8 role-fields" data-role="coordinator"><label class="form-label" for="school">School</label>
-                            <input class="form-control" id="school" name="school" maxlength="120" value="<?= e($u['school']) ?>"></div>
-                        <div class="col-md-8 role-fields" data-role="lecturer"><label class="form-label" for="department">Department</label>
-                            <input class="form-control" id="department" name="department" maxlength="120" value="<?= e($u['department']) ?>"></div>
                     </div>
                 </div>
                 <div class="col-12 role-fields" data-role="industrial">

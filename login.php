@@ -31,7 +31,7 @@ if (!isset(LOGIN_AS[$loginAs]) || $applyTitle) {
 $signupFor = [
     'student'      => ['register.php', 'Create a student account'],
     'organization' => ['register_host.php', 'Register your organization'],
-    'staff'        => ['register_supervisor.php', 'University supervisor sign-up'],
+    'admin'        => ['signup.php', 'Create an account'],
 ];
 $flash = $_SESSION['flash'] ?? null;
 unset($_SESSION['flash']);
@@ -70,11 +70,11 @@ require __DIR__ . '/includes/header.php';
         <div class="auth-panel-inner">
             <p class="text-uppercase small fw-semibold auth-eyebrow mb-2"><i class="bi bi-gear-wide-connected me-1"></i><?= e(INSTITUTION) ?></p>
             <h2 class="display-6 fw-bold mb-3">Industrial attachment,<br><span class="text-accent">managed end to end.</span></h2>
-            <p class="auth-lead mb-4">One place for students, host organizations, supervisors and the attachment office &mdash; from the first application to the final mark.</p>
+            <p class="auth-lead mb-4">One place for students and host organizations &mdash; from the first application to the final mark.</p>
             <ul class="auth-features list-unstyled mb-0">
                 <li><span class="feat-icon"><i class="bi bi-search"></i></span><div><strong>Find placements</strong><span>Open opportunities from host organizations across the counties.</span></div></li>
-                <li><span class="feat-icon"><i class="bi bi-journal-check"></i></span><div><strong>Weekly logbook</strong><span>Entries confirmed online by the industrial supervisor.</span></div></li>
-                <li><span class="feat-icon"><i class="bi bi-clipboard-data"></i></span><div><strong>Assessment and results</strong><span>Final mark calculated from the three assessments.</span></div></li>
+                <li><span class="feat-icon"><i class="bi bi-folder-check"></i></span><div><strong>Placements and documents</strong><span>Placements confirmed online by the organization; documents kept in one place.</span></div></li>
+                <li><span class="feat-icon"><i class="bi bi-clipboard-data"></i></span><div><strong>Assessment and results</strong><span>The host organization assesses each student; that score is the final mark.</span></div></li>
             </ul>
         </div>
     </section>
@@ -107,7 +107,7 @@ require __DIR__ . '/includes/header.php';
                 <fieldset class="mb-3">
                     <legend class="form-label mb-2">I am logging in as</legend>
                     <div class="login-as" role="radiogroup">
-                        <?php foreach (LOGIN_AS as $key => [$label, , $icon]): ?>
+                        <?php foreach ($loginAs === 'admin' ? ['admin'] : LOGIN_CHOICES as $key): [$label, , $icon] = LOGIN_AS[$key]; ?>
                             <input type="radio" class="btn-check" name="login_as" id="as_<?= $key ?>" value="<?= $key ?>"
                                    data-signup="<?= e(BASE_URL . '/' . $signupFor[$key][0]) ?>" data-signup-label="<?= e($signupFor[$key][1]) ?>"
                                    <?= $loginAs === $key ? 'checked' : '' ?>>
@@ -117,7 +117,6 @@ require __DIR__ . '/includes/header.php';
                             </label>
                         <?php endforeach; ?>
                     </div>
-                    <div class="form-text" id="loginAsHint">University staff: university supervisors, the attachment coordinator and the administrator.</div>
                 </fieldset>
                 <div class="mb-3">
                     <label for="email" class="form-label">Email address</label>

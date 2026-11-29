@@ -28,7 +28,7 @@ require __DIR__ . '/includes/header.php';
                 <h1 class="display-5 fw-bold mb-3">Find, manage and complete your industrial attachment in one place</h1>
                 <p class="lead mb-4 landing-lead">
                     <?= APP_NAME ?> connects students of the School of Science, Engineering &amp; Technology with host
-                    organizations, and lets the attachment office, supervisors and students follow every placement
+                    organizations, and lets students and organizations follow every placement
                     from application to final mark.
                 </p>
                 <div class="d-flex flex-wrap gap-2">
@@ -83,8 +83,8 @@ require __DIR__ . '/includes/header.php';
                 <?php foreach ([
                     ['bi-search', 'Find an opportunity', 'Browse open attachment opportunities by keyword, county or sector — no account needed.'],
                     ['bi-person-check', 'Create an account and apply', 'Create a student account with your registration number — it is ready at once — and send your application online.'],
-                    ['bi-building-check', 'Get placed', 'The host organization accepts you, then the attachment office approves the placement and assigns your university supervisor.'],
-                    ['bi-journal-check', 'Logbook and assessment', 'Fill in your weekly logbook online. Your supervisors assess you and the system calculates your final mark.'],
+                    ['bi-building-check', 'Get placed', 'The host organization accepts you, and your placement is confirmed straight away.'],
+                    ['bi-award', 'Documents and assessment', 'Upload your attachment documents online. Your host organization assesses you and you see your final mark.'],
                 ] as $i => [$icon, $title, $text]): ?>
                     <div class="col-sm-6">
                         <div class="card action-card h-100">
@@ -151,12 +151,10 @@ require __DIR__ . '/includes/header.php';
     </div>
     <div class="row g-4">
         <?php foreach ([
-            ['bi-mortarboard', 'Students', 'Apply online, follow your applications, keep a logbook that cannot be lost, upload documents and see your results.'],
-            ['bi-building', 'Host organizations', 'Post vacancies, receive organised applications, confirm logbook entries and assess students online.'],
-            ['bi-person-workspace', 'University supervisors', 'See your assigned students, record supervision visits, read logbooks and submit assessments.'],
-            ['bi-clipboard-data', 'Attachment office', 'Approve placements, assign supervisors and produce placement and results reports in minutes.'],
+            ['bi-mortarboard', 'Students', 'Apply online, follow your applications, upload your documents and see your results.'],
+            ['bi-building', 'Host organizations', 'Post vacancies, receive organised applications and assess students online.'],
         ] as [$icon, $title, $text]): ?>
-            <div class="col-md-6 col-lg-3">
+            <div class="col-md-6">
                 <div class="text-center px-2">
                     <div class="landing-role-icon mx-auto mb-3"><i class="bi <?= $icon ?>"></i></div>
                     <h3 class="h6 fw-bold"><?= $title ?></h3>

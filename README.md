@@ -1,6 +1,6 @@
 # SIAMS — Student Industrial Attachment Management System
 
-A web-based system that manages the full industrial attachment cycle for the School of Science, Engineering & Technology (SSET), Kabarak University, Nakuru Town Campus. Host organizations post opportunities, students apply, the attachment office approves placements and assigns supervisors, students keep an electronic logbook, and the system calculates each student's final attachment mark.
+A web-based system that manages the full industrial attachment cycle for the School of Science, Engineering & Technology (SSET), Kabarak University, Nakuru Town Campus. It is used by two groups: students and host organizations. Host organizations post opportunities, students apply, an organization's acceptance confirms the placement, students upload their documents, and the host organization gives each student's final attachment mark.
 
 | | |
 |---|---|
@@ -39,18 +39,16 @@ A web-based system that manages the full industrial attachment cycle for the Sch
 
 - **Public landing page**: explains what SIAMS does, shows live figures (open opportunities, slots, organizations, counties) and the six newest opportunities.
 - **Public opportunity browsing**: anyone can search, filter and read opportunities without an account. An account is needed only to apply: **Log in to apply** brings a student straight back to that opportunity after logging in.
-- **Secure login** with role-based access for five user groups, account lockout after repeated failed attempts, and automatic logout after inactivity.
+- **Secure login** with role-based access: the user chooses Student or Organization on the login page (the administrator logs in at `login.php?as=admin`), account lockout after repeated failed attempts, and automatic logout after inactivity.
 - **Student account creation**: students create their own account with their registration number. The account is active at once and the student is logged in straight away.
-- **Host organization registration**: organizations sign up online and can post opportunities immediately; students see them straight away. The coordinator can still reject an organization, and the administrator can deactivate any account.
+- **Host organization registration**: organizations sign up online and can post opportunities immediately; students see them straight away. The administrator can deactivate a fake organization or any other account.
 - **Show password**: every password field has an eye button to show or hide what was typed.
-- **Several accounts in one browser**: different users can be logged in at the same time in different tabs (for example a student in one tab and the coordinator in another). Each extra account gets its own session and address (`/siams/u/1/…`, `/siams/u/2/…`, up to 9), so logging out in one tab does not log out the others.
+- **Several accounts in one browser**: different users can be logged in at the same time in different tabs (for example a student in one tab and an organization in another). Each extra account gets its own session and address (`/siams/u/1/…`, `/siams/u/2/…`, up to 9), so logging out in one tab does not log out the others.
 - **Attachment opportunities**: organizations post vacancies; students search and filter them by keyword, sector and county, sort them (closing soonest, newest, title) and browse them 12 per page.
-- **Applications and placements**: students apply, organizations accept applicants, and the coordinator approves the placement.
-- **Supervisor assignment**: the coordinator assigns a university supervisor to each placed student, and supervisors record visits.
-- **Electronic logbook**: students write weekly entries, and the industrial supervisor confirms them.
-- **Assessment**: the industrial supervisor, university supervisor and logbook are each scored out of 100, and the system calculates the weighted final mark.
+- **Applications and placements**: students apply and organizations accept applicants; accepting a student confirms the placement at once and closes the student's other open applications. A student can have only one placement per attachment period.
+- **Assessment**: the industrial supervisor scores each student out of 100, and that score is the final attachment mark.
+- **No online logbook, university supervisor or attachment office**: students keep paper logbooks, which their university lecturers check in person, and organizations confirm placements themselves, so these are not part of the system.
 - **Document uploads**: acceptance letters, final reports, insurance cover and other PDFs, stored securely and downloadable only by authorised users.
-- **Reports**: placed and unplaced students, placements by organization and county, supervisor workload, and assessment results. Each report can be printed or exported to CSV for Excel.
 - **Administration**: user accounts, password resets, an activity (audit) log, and a one-click database backup.
 
 ---
@@ -59,11 +57,9 @@ A web-based system that manages the full industrial attachment cycle for the Sch
 
 | Role | Main tasks |
 |---|---|
-| **Administrator** | Creates and deactivates user accounts, resets passwords, views the activity log, downloads database backups. |
-| **Attachment Coordinator** (Office of Industrial Linkages & Attachment) | Views student accounts and organizations (and can reject them), manages attachment periods, approves placements, assigns university supervisors, views results and documents, produces reports. |
-| **University Supervisor** (lecturer) | Views assigned students, records supervision visits, reads logbooks, submits the university assessment. |
-| **Industrial Supervisor** (host organization) | Posts opportunities, accepts or rejects applicants, confirms logbook entries, submits the industrial assessment. |
-| **Student** | Creates an account, searches and applies for opportunities, tracks applications, keeps the weekly logbook, uploads documents, views results. |
+| **Administrator** (behind the scenes, not on the login page) | Creates and deactivates user accounts (for example fake organizations), resets passwords, sets the attachment period, views the activity log, downloads database backups. |
+| **Industrial Supervisor** (host organization) | Posts opportunities, accepts (and so places) or rejects applicants, sees its students and their documents, submits the assessment (the final mark). |
+| **Student** | Creates an account, searches and applies for opportunities, tracks applications, uploads documents, views results. |
 
 Click your name in the menu bar for **My account** (change password), **Use another account** and **Log out**.
 
@@ -105,7 +101,7 @@ SIAMS uses a three-tier architecture:
  Apache + PHP 8.3  ── checks login and role, validates every form, applies the business rules
           │  PDO prepared statements
           ▼
- MariaDB database (siams_db) ── stores users, placements, logbooks, assessments and documents
+ MariaDB database (siams_db) ── stores users, placements, assessments and documents
 ```
 
 The application connects to the database with its own limited account (`siams_app`), which can only read and change data, never alter or drop tables.
@@ -127,11 +123,9 @@ siams/
 ├── download.php           Serves uploaded files after an access check
 ├── 403.php                "Access denied" page
 │
-├── admin/                 Administrator pages (users, password reset, activity log, backup)
-├── coordinator/           Coordinator pages (organizations, periods, placements, assignment, results, documents, reports)
-├── lecturer/              University supervisor pages (students, visits, logbooks, assessment)
-├── industrial/            Industrial supervisor pages (opportunities, applicants, students, logbooks, assessment)
-├── student/               Student pages (opportunities, applications, logbook, documents, results, profile)
+├── admin/                 Administrator pages (users, password reset, attachment periods, activity log, backup)
+├── industrial/            Industrial supervisor pages (opportunities, applicants, students, assessment)
+├── student/               Student pages (opportunities, applications, documents, results, profile)
 │
 ├── includes/              Shared code — not reachable from the browser
 │   ├── auth.php           Sessions, login, CSRF tokens, role checks
@@ -141,7 +135,6 @@ siams/
 │   ├── opportunity_list.php      Search banner, opportunity cards and page links used by both opportunity lists
 │   ├── opportunity_detail.php    Banner, details and deadline cards used by both opportunity pages
 │   ├── placements.php     Placement and application rules
-│   ├── logbook.php        Logbook rules
 │   ├── assessment.php     Scores and final-mark calculation
 │   ├── documents.php      Upload checks and storage
 │   └── ...                Dashboard and organization helpers
@@ -257,13 +250,11 @@ Settings live in `config/config.php` (copied from `config/config.example.php`):
 | `LOCKOUT_MINUTES` | `15` | … within this many minutes before the account is locked |
 | `SESSION_TIMEOUT_MINUTES` | `15` | Automatic logout after this much inactivity |
 
-The mark weights and the records retention period are stored in the `settings` table:
+The mark weight and the records retention period are stored in the `settings` table:
 
 | Key | Value |
 |---|---|
-| `weight_industrial` | 40 (% of final mark) |
-| `weight_university` | 40 (% of final mark) |
-| `weight_logbook` | 20 (% of final mark) |
+| `weight_industrial` | 100 (% of final mark) |
 | `records_retention_years` | 5 |
 
 ---
@@ -281,6 +272,8 @@ The mark weights and the records retention period are stored in the `settings` t
 | Monitoring and assessment | `logbook_entries`, `evaluations`, `documents` |
 | Configuration | `settings` |
 
+The `coordinators`, `lecturers`, `supervision_visits` and `logbook_entries` tables are kept so that older records are not lost, but the system no longer uses them.
+
 Business rules are also enforced by the database, for example:
 
 - each placement has at most one score per component (`UNIQUE (placement_id, component)`);
@@ -291,13 +284,13 @@ Business rules are also enforced by the database, for example:
 
 ## How the final mark is calculated
 
-Each placement receives three scores out of 100:
+The industrial supervisor scores each placed student out of 100, with comments:
 
 ```
-Final mark = (Industrial × 40%) + (University × 40%) + (Logbook × 20%)
+Final mark = Industrial supervisor's score
 ```
 
-The final mark is shown only when all three scores have been entered. The weights come from the `settings` table, so they can be changed without editing the code.
+The final mark is shown once the industrial supervisor has submitted the assessment. Logbooks are kept on paper and checked in person by the university lecturer, outside the system.
 
 ---
 
@@ -327,21 +320,22 @@ The system was tested with automated scripts that send real requests to the runn
 | Module | Checks |
 |---|---|
 | 1. Login and role-based access | 16 |
-| 2. Organizations and opportunities | 22 |
-| 3. Applications and placements | 25 |
-| 4. Supervisor assignment and visits | 22 |
-| 5. Electronic logbook | 20 |
-| 6. Assessments and final mark | 18 |
-| 7. Document uploads | 21 |
-| 8. Reports and administration | 33 |
-| 9. Student account creation and opportunity browsing | 35 |
+| 2. Organizations and opportunities | 21 |
+| 3. Applications and placements | 22 |
+| 6. Assessments and final mark | 15 |
+| 7. Document uploads | 18 |
+| 8. Administration | 30 |
+| 9. Student account creation and opportunity browsing | 33 |
 | 10. Landing page, public opportunities, "log in to apply", instant accounts and show password | 39 |
 | 11. Several accounts in one browser (separate session per account) | 28 |
-| **Total** | **279 — all passed (final run, 4 November 2026)** |
+| 12. Account types, login choice, five organizations, removal of the logbook, university supervisor and attachment office | 34 |
+| **Total** | **256 — all passed (final run, 29 November 2026)** |
+
+Modules 4 (supervisor assignment and visits) and 5 (electronic logbook) were retired when those features were removed. The attachment office (coordinator) checks were replaced by checks that organizations confirm placements and that the administrator manages accounts and periods.
 
 On the development computer, pages responded in 6–23 ms on average, and 50 simultaneous requests all succeeded within 500 ms. Full results, test cases and the defects found and fixed are in Chapter Four of the project report.
 
-**Still to do:** user acceptance testing with real students and supervisors, including the System Usability Scale (SUS) questionnaire.
+**Still to do:** user acceptance testing with real students and host organizations, including the System Usability Scale (SUS) questionnaire.
 
 All names, organizations and records used in development and testing are fictitious.
 
@@ -393,11 +387,9 @@ Before putting SIAMS on a real server:
 | 1. Login and role-based access | FR-01, FR-03, FR-04 |
 | 2. Organizations and opportunities | FR-06, FR-12, FR-13, FR-21 |
 | 3. Applications and placements | FR-07, FR-09, FR-14, FR-20, FR-22 |
-| 4. Supervisor assignment and visits | FR-17, FR-18, FR-23 |
-| 5. Electronic logbook | FR-10, FR-15 |
-| 6. Assessments and final mark | FR-11, FR-16, FR-19, FR-24 |
+| 6. Assessments and final mark | FR-11, FR-16, FR-24 |
 | 7. Document uploads | FR-08 |
-| 8. Reports and administration | FR-02, FR-05, FR-25, FR-26, FR-27, FR-28 |
+| 8. Administration | FR-02, FR-05, FR-26, FR-27, FR-28 |
 
 FR-02 (forgotten password) is met through an administrator password reset, because the system does not send email. The full requirements are listed in Section 3.7 of the project report.
 

@@ -1,5 +1,5 @@
 <?php
-/** Organization form fields, shared by host registration and the coordinator's form. Expects $o. */
+/** Organization form fields used by host registration. Expects $o. */
 ?>
 <div class="row g-3">
     <div class="col-md-8">

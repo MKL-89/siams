@@ -79,7 +79,7 @@ require __DIR__ . '/../includes/header.php';
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <p class="small text-muted mb-0">To correct your name, email or registration number, contact the attachment office.</p>
+                <p class="small text-muted mb-0">To correct your name, email or registration number, contact the system administrator.</p>
             </div>
             <div class="card-footer bg-white text-end">
                 <button class="btn btn-siams">Save profile</button>
