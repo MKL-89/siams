@@ -119,3 +119,15 @@ document.querySelectorAll('[data-theme-toggle]').forEach(function (button) {
         try { localStorage.setItem('siams-theme', dark ? 'dark' : 'light'); } catch (e) {}
     });
 });
+
+// Login page: the "I am logging in as" choice also changes the sign-up link below the form.
+(function () {
+    var link = document.getElementById('signupLink');
+    document.querySelectorAll('input[name="login_as"]').forEach(function (radio) {
+        radio.addEventListener('change', function () {
+            if (!link || !radio.checked) { return; }
+            link.href = radio.getAttribute('data-signup');
+            link.querySelector('span').textContent = radio.getAttribute('data-signup-label');
+        });
+    });
+})();

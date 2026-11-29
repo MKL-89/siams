@@ -82,7 +82,7 @@ if ($role) {
         try { if (localStorage.getItem('siams-theme') === 'dark') { document.documentElement.setAttribute('data-bs-theme', 'dark'); } } catch (e) {}
     </script>
 </head>
-<body class="bg-light<?= $role ? ' app-body' : ' public-body' ?>" data-base="<?= e(BASE_PATH) ?>" data-slot="<?= current_slot() ?>" data-auth="<?= $role ? '1' : '' ?>" data-uid="<?= (int) ($_SESSION['user_id'] ?? 0) ?>">
+<body class="bg-light<?= $role ? ' app-body role-' . e($role) : ' public-body' ?>" data-base="<?= e(BASE_PATH) ?>" data-slot="<?= current_slot() ?>" data-auth="<?= $role ? '1' : '' ?>" data-uid="<?= (int) ($_SESSION['user_id'] ?? 0) ?>">
 <?php if ($role): ?>
 <div class="app-shell">
     <aside class="app-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="appSidebar" aria-label="Main menu">

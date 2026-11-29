@@ -341,3 +341,145 @@ main .page-banner h1.h3, .dash-hero h1, .opp-hero h1 { color: #fff; }
 .role-choice { color: inherit; border-top: 4px solid var(--accent); }
 .role-choice ul { color: var(--steel-600); }
 .role-choice:hover .btn-siams { background-color: var(--siams-primary-dark); }
+
+/* ---------- Login: "I am logging in as" choice ---------- */
+.login-as { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+.login-as-option { position: relative; display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: .7rem .4rem;
+    border: 1.5px solid var(--line); border-radius: .75rem; cursor: pointer; font-size: .85rem; font-weight: 600; color: var(--steel-600);
+    text-align: center; line-height: 1.2; transition: border-color .15s ease, background .15s ease, color .15s ease; }
+.login-as-option > .bi:first-child { font-size: 1.35rem; }
+.login-as-option:hover { border-color: var(--accent); color: var(--ink); }
+.login-as-tick { position: absolute; top: .35rem; right: .45rem; font-size: .9rem; color: var(--accent-dark); display: none; }
+.btn-check:checked + .login-as-option { border-color: var(--siams-primary); background: rgba(11, 79, 138, .07); color: var(--siams-primary); }
+.btn-check:checked + .login-as-option .login-as-tick { display: inline; }
+.btn-check:focus-visible + .login-as-option { box-shadow: 0 0 0 .2rem rgba(245, 165, 36, .35); }
+[data-bs-theme="dark"] .btn-check:checked + .login-as-option { background: rgba(120, 178, 236, .12); color: #78b2ec; border-color: #78b2ec; }
+
+/* =====================================================================
+   Role themes: students get a teal "campus" look; host organizations keep
+   the steel-and-amber industrial look with a company header.
+   ===================================================================== */
+.role-student {
+    --siams-primary: #0f766e;
+    --siams-primary-dark: #115e59;
+    --steel-950: #052326;
+    --steel-900: #0a3338;
+    --steel-800: #0f4a50;
+    --accent: #2dd4bf;
+    --accent-dark: #0d9488;
+    --bs-link-color-rgb: 15, 118, 110;
+    --hazard: repeating-linear-gradient(90deg, #2dd4bf 0 18px, #99f6e4 18px 30px, #0f766e 30px 48px);
+}
+.role-student .sidebar-nav .nav-link.active { background: rgba(45, 212, 191, .14); }
+.role-student .sidebar-role { background: rgba(45, 212, 191, .12); border-color: rgba(45, 212, 191, .35); }
+.role-student .stat-icon-wrap, .role-student .landing-step-icon { background: #e6f6f4; color: var(--siams-primary); }
+.role-student .action-card:hover .landing-step-icon { background: var(--accent); color: var(--steel-950); }
+.role-student .btn-outline-primary { --bs-btn-color: var(--siams-primary); --bs-btn-border-color: var(--siams-primary);
+    --bs-btn-hover-bg: var(--siams-primary); --bs-btn-hover-border-color: var(--siams-primary); --bs-btn-active-bg: var(--siams-primary-dark); }
+.role-student .next-step-icon { background: #e6f6f4; color: var(--siams-primary); }
+.role-student .next-step-success { border-left-color: #16a34a; }
+.role-student .next-step-warning { border-left-color: #f59e0b; }
+
+/* Student dashboard banner: soft campus gradient with a progress ring */
+.student-hero { position: relative; overflow: hidden; padding: 2rem; color: #fff;
+    background: radial-gradient(circle at 85% 20%, rgba(45, 212, 191, .45), transparent 45%),
+                radial-gradient(circle at 10% 110%, rgba(56, 189, 248, .35), transparent 50%),
+                linear-gradient(135deg, #052326 0%, #0a3d42 55%, #0f766e 100%); }
+.student-hero h1 { color: #fff; }
+.student-eyebrow { color: #99f6e4; font-size: .8rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.student-lead { color: rgba(255, 255, 255, .82); }
+.student-avatar { width: 4.5rem; height: 4.5rem; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #2dd4bf, #38bdf8); color: #052326; font-weight: 800; font-size: 1.5rem;
+    box-shadow: 0 0 0 4px rgba(255, 255, 255, .18); font-family: "Poppins", var(--bs-body-font-family); }
+.progress-ring { --p: 0; width: 7.5rem; height: 7.5rem; border-radius: 50%; display: grid; place-items: center; flex: 0 0 auto;
+    background: conic-gradient(#2dd4bf calc(var(--p) * 1%), rgba(255, 255, 255, .15) 0); }
+.progress-ring > div { width: 6rem; height: 6rem; border-radius: 50%; background: #0a3338; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; line-height: 1.1; }
+.progress-ring strong { font-size: 1.6rem; font-family: "Poppins", var(--bs-body-font-family); }
+.progress-ring span { font-size: .66rem; color: #99f6e4; max-width: 4.5rem; }
+
+/* Attachment journey: five steps from applying to the final mark */
+.journey-card { border-top: 4px solid var(--accent); }
+.journey-title, .pipeline-title { letter-spacing: .06em; color: var(--steel-600); font-size: .78rem; }
+.journey { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem; }
+.journey-step { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 .25rem; }
+.journey-step:not(:last-child)::after { content: ""; position: absolute; top: 1.3rem; left: calc(50% + 1.6rem); right: calc(-50% + 1.6rem);
+    height: 3px; border-radius: 3px; background: var(--line); }
+.journey-step.is-done:not(:last-child)::after { background: var(--accent); }
+.journey-dot { width: 2.6rem; height: 2.6rem; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    background: #eef2f7; color: #8a99ad; font-size: 1.1rem; margin-bottom: .5rem; border: 2px solid transparent; }
+.journey-step.is-done .journey-dot { background: var(--accent); color: #052326; }
+.journey-step.is-current .journey-dot { background: #fff; color: var(--siams-primary); border-color: var(--accent);
+    box-shadow: 0 0 0 5px rgba(45, 212, 191, .2); }
+.journey-label { font-weight: 700; font-size: .9rem; }
+.journey-hint { font-size: .75rem; color: #7a889b; }
+.journey-step.is-current .journey-label { color: var(--siams-primary); }
+@media (max-width: 575.98px) {
+    .journey { grid-template-columns: 1fr; gap: .75rem; }
+    .journey-step { flex-direction: row; text-align: left; gap: .75rem; }
+    .journey-step::after { display: none; }
+    .journey-dot { margin-bottom: 0; flex: 0 0 auto; }
+    .journey-hint { margin-left: auto; }
+}
+
+/* Student summary tiles: colourful and rounded */
+.student-tile { border: 0; border-radius: 1.1rem; color: var(--ink); transition: transform .15s ease, box-shadow .15s ease; }
+.student-tile:hover { transform: translateY(-3px); box-shadow: 0 .75rem 1.5rem rgba(15, 118, 110, .15); color: var(--ink); }
+.student-tile .card-body { padding: 1.1rem 1.2rem; }
+.tile-icon { width: 2.5rem; height: 2.5rem; border-radius: .8rem; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 1.15rem; margin-bottom: .6rem; color: #fff; }
+.tile-value { font-family: "Poppins", var(--bs-body-font-family); font-size: 1.5rem; font-weight: 700; line-height: 1.15; }
+.tile-value small { font-size: .72rem; font-weight: 500; color: #6b7a8d; font-family: var(--bs-body-font-family); }
+.tile-label { font-size: .82rem; color: #5b6b80; }
+.tile-teal { background: #e6f6f4; }   .tile-teal .tile-icon { background: #0f766e; }
+.tile-blue { background: #e7f1fb; }   .tile-blue .tile-icon { background: #2563eb; }
+.tile-violet { background: #f0edfc; } .tile-violet .tile-icon { background: #7c3aed; }
+.tile-coral { background: #fdeeea; }  .tile-coral .tile-icon { background: #ea580c; }
+
+/* Host organization dashboard: company header, pipeline, opportunities table */
+.org-hero { position: relative; overflow: hidden; padding: 2rem;
+    background-color: var(--steel-900);
+    background-image: var(--blueprint),
+        linear-gradient(90deg, var(--steel-950) 0%, rgba(15, 29, 49, .96) 45%, rgba(15, 29, 49, .7) 75%, rgba(11, 79, 138, .4) 100%),
+        url("../img/host-laptop.jpg");
+    background-size: 26px 26px, 26px 26px, 100% 100%, cover; background-position: 0 0, 0 0, 0 0, center 40%; }
+.org-hero::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: var(--hazard); }
+.org-hero h1 { color: #fff; }
+.org-hero .btn-light { background: var(--accent); border-color: var(--accent); color: var(--steel-950) !important; }
+.org-hero .btn-light:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+.org-badge-xl { flex: 0 0 5rem; width: 5rem; height: 5rem; border-radius: 1.1rem; font-size: 1.6rem; box-shadow: 0 .5rem 1.25rem rgba(0, 0, 0, .3); }
+.pipeline { display: grid; grid-template-columns: repeat(4, 1fr); border-radius: 1rem; overflow: hidden;
+    border: 1px solid var(--line); background: #fff; }
+.pipeline-stage { position: relative; display: flex; flex-direction: column; padding: 1.1rem 1.25rem 1.1rem 2rem; color: var(--ink);
+    text-decoration: none; border-right: 1px solid var(--line); transition: background .15s ease; }
+.pipeline-stage:first-child { padding-left: 1.25rem; }
+.pipeline-stage:last-child { border-right: 0; }
+.pipeline-stage:not(:last-child)::after { content: "\F285"; font-family: "bootstrap-icons"; position: absolute; right: -.7rem; top: 50%;
+    transform: translateY(-50%); width: 1.4rem; height: 1.4rem; border-radius: 50%; background: var(--steel-900); color: var(--accent);
+    font-size: .7rem; display: flex; align-items: center; justify-content: center; z-index: 1; }
+.pipeline-stage:hover { background: #f6f8fb; color: var(--ink); }
+.pipeline-icon { color: var(--siams-primary); font-size: 1.2rem; }
+.pipeline-value { font-family: "Poppins", var(--bs-body-font-family); font-size: 1.9rem; font-weight: 700; line-height: 1.1; }
+.pipeline-label { font-size: .82rem; color: var(--steel-600); }
+.pipeline-stage.needs-action { background: #fff8eb; box-shadow: inset 0 -4px 0 var(--accent); }
+.pipeline-stage.needs-action .pipeline-icon { color: var(--accent-dark); }
+@media (max-width: 767.98px) {
+    .pipeline { grid-template-columns: repeat(2, 1fr); }
+    .pipeline-stage { border-bottom: 1px solid var(--line); padding-left: 1.25rem; }
+    .pipeline-stage::after { display: none; }
+}
+.org-opps { border-top: 4px solid var(--accent); }
+.slots-bar { height: .45rem; background: #eef2f7; }
+.slots-bar .progress-bar { background: linear-gradient(90deg, var(--siams-primary), var(--accent)); }
+
+/* Dark theme for the two dashboards */
+[data-bs-theme="dark"] .journey-dot { background: #15243b; }
+[data-bs-theme="dark"] .journey-step.is-current .journey-dot { background: #0f1b2e; }
+[data-bs-theme="dark"] .student-tile { background: #0f1b2e; color: var(--ink); }
+[data-bs-theme="dark"] .tile-label, [data-bs-theme="dark"] .tile-value small { color: #9fb0c6; }
+[data-bs-theme="dark"] .pipeline { background: #0f1b2e; }
+[data-bs-theme="dark"] .pipeline-stage:hover { background: #13213a; }
+[data-bs-theme="dark"] .pipeline-stage.needs-action { background: rgba(245, 165, 36, .1); }
+[data-bs-theme="dark"] .role-student .stat-icon-wrap, [data-bs-theme="dark"] .role-student .landing-step-icon,
+[data-bs-theme="dark"] .role-student .next-step-icon { background: #0f3a3d; color: #5eead4; }
+[data-bs-theme="dark"] .slots-bar { background: #15243b; }

@@ -23,6 +23,13 @@ const ROLE_LABEL = [
     'student'     => 'Student',
 ];
 
+/** Account types on the login page: key => [label, roles that log in with it, icon]. */
+const LOGIN_AS = [
+    'student'      => ['Student', ['student'], 'bi-mortarboard'],
+    'organization' => ['Organization', ['industrial'], 'bi-buildings'],
+    'staff'        => ['University staff', ['lecturer', 'coordinator', 'admin'], 'bi-person-badge'],
+];
+
 /* ---------- Several accounts in one browser ----------
  * A browser shares its cookies between all its tabs, so one login session would be shared by
  * every tab. To let different people (or roles) stay logged in side by side, each extra account
@@ -172,8 +179,10 @@ function record_attempt(string $email, bool $success): void
  * Checks the email and password. Returns null on success, or a message to show.
  * The same message is used for a wrong email and a wrong password, so attackers
  * cannot find out which accounts exist.
+ * $loginAs is the account type chosen on the login page (see LOGIN_AS); when it is given,
+ * an account of another type is not logged in and the message says which type to choose.
  */
-function attempt_login(string $email, string $password): ?string
+function attempt_login(string $email, string $password, ?string $loginAs = null): ?string
 {
     $email = strtolower(trim($email));
 
@@ -197,6 +206,14 @@ function attempt_login(string $email, string $password): ?string
     if ($user['status'] !== 'active') {
         record_attempt($email, false);
         return 'This account has been deactivated. Please contact the attachment office.';
+    }
+    // The password is right, but the account is not of the type chosen on the login page.
+    if ($loginAs !== null && isset(LOGIN_AS[$loginAs]) && !in_array($user['role'], LOGIN_AS[$loginAs][1], true)) {
+        foreach (LOGIN_AS as $type) {
+            if (in_array($user['role'], $type[1], true)) {
+                return 'This is not a ' . strtolower(LOGIN_AS[$loginAs][0]) . ' account. Choose "' . $type[0] . '" above and log in again.';
+            }
+        }
     }
 
     // Someone else is already logged in in this tab: keep them logged in and open a new slot.

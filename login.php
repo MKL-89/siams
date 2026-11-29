@@ -22,6 +22,17 @@ $applyTitle = isset($_SESSION['apply_after_login']) ? open_opportunity_title((in
 
 $error = null;
 $email = '';
+// Which kind of account the user is logging in as (Student is chosen first).
+$loginAs = $_POST['login_as'] ?? $_GET['as'] ?? 'student';
+if (!isset(LOGIN_AS[$loginAs]) || $applyTitle) {
+    $loginAs = 'student';
+}
+// Where "create an account" leads for each choice.
+$signupFor = [
+    'student'      => ['register.php', 'Create a student account'],
+    'organization' => ['register_host.php', 'Register your organization'],
+    'staff'        => ['register_supervisor.php', 'University supervisor sign-up'],
+];
 $flash = $_SESSION['flash'] ?? null;
 unset($_SESSION['flash']);
 
@@ -36,7 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $applyId = (int) ($_SESSION['apply_after_login'] ?? 0);
         unset($_SESSION['apply_after_login']);
-        $error = attempt_login($email, $password);
+        $error = attempt_login($email, $password, isset($_POST['login_as']) ? $loginAs : null);
         if ($error !== null && $applyId) {
             $_SESSION['apply_after_login'] = $applyId;   // keep it for the next try
         }
@@ -93,6 +104,21 @@ require __DIR__ . '/includes/header.php';
 
             <form method="post" novalidate>
                 <?= csrf_field() ?>
+                <fieldset class="mb-3">
+                    <legend class="form-label mb-2">I am logging in as</legend>
+                    <div class="login-as" role="radiogroup">
+                        <?php foreach (LOGIN_AS as $key => [$label, , $icon]): ?>
+                            <input type="radio" class="btn-check" name="login_as" id="as_<?= $key ?>" value="<?= $key ?>"
+                                   data-signup="<?= e(BASE_URL . '/' . $signupFor[$key][0]) ?>" data-signup-label="<?= e($signupFor[$key][1]) ?>"
+                                   <?= $loginAs === $key ? 'checked' : '' ?>>
+                            <label class="login-as-option" for="as_<?= $key ?>">
+                                <i class="bi <?= $icon ?>" aria-hidden="true"></i><span><?= e($label) ?></span>
+                                <i class="bi bi-check-circle-fill login-as-tick" aria-hidden="true"></i>
+                            </label>
+                        <?php endforeach; ?>
+                    </div>
+                    <div class="form-text" id="loginAsHint">University staff: university supervisors, the attachment coordinator and the administrator.</div>
+                </fieldset>
                 <div class="mb-3">
                     <label for="email" class="form-label">Email address</label>
                     <input type="email" class="form-control" id="email" name="email"
@@ -113,12 +139,12 @@ require __DIR__ . '/includes/header.php';
                     <i class="bi bi-person-plus me-1"></i>Create a student account
                 </a>
             <?php else: ?>
-                <a class="btn btn-outline-primary w-100 mb-3" href="<?= BASE_URL ?>/signup.php">
-                    <i class="bi bi-person-plus me-1"></i>Create an account
+                <a class="btn btn-outline-primary w-100 mb-3" id="signupLink" href="<?= BASE_URL . '/' . $signupFor[$loginAs][0] ?>">
+                    <i class="bi bi-person-plus me-1"></i><span><?= e($signupFor[$loginAs][1]) ?></span>
                 </a>
             <?php endif; ?>
             <p class="text-center small text-muted mb-0">
-                For students, host organizations and university supervisors. You choose your own password.
+                You choose your own password. <a href="<?= BASE_URL ?>/signup.php">Create an account</a> of another type.
             </p>
         </div>
     </div>
